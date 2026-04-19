@@ -2,80 +2,96 @@ generator client {
   provider = "prisma-client-js"
 }
 
-//aca levantamos la db
-
 datasource db {
   provider = "postgresql"
-  url = env("DATABASE_URL")
+  url      = env("DATABASE_URL")
 }
 
-//tiramos la tabla usuario
-model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String?
-  password  String
-  role      Role     @default(CUSTOMER)
-  orders    Order[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+model Usuario {
+  id                    String                @id @default(cuid())
+  email                 String                @unique
+  nombre                String?
+  contrasena            String
+  rol                   Rol                   @default(CLIENTE)
+  pedidos               Pedido[]
+  solicitudesReparacion SolicitudReparacion[]
+  creadoEn              DateTime              @default(now())
+  actualizadoEn         DateTime              @updatedAt
 }
 
-//roles
-enum Role {
-  CUSTOMER
+enum Rol {
+  CLIENTE
   ADMIN
 }
 
-//categorias?
-model Category {
-  id       String    @id @default(cuid())
-  name     String    @unique
-  slug     String    @unique
-  products Product[]
+model Categoria {
+  id        String     @id @default(cuid())
+  nombre    String     @unique
+  slug      String     @unique
+  productos Producto[]
 }
 
-//modelamos producto
-model Product {
-  id          String      @id @default(cuid())
-  name        String
-  slug        String      @unique
-  description String?
-  price       Decimal     @db.Decimal(10, 2)
-  stock       Int         @default(0)
-  imageUrl    String?
-  category    Category    @relation(fields: [categoryId], references: [id])
-  categoryId  String
-  orderItems  OrderItem[]
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+model Producto {
+  id            String       @id @default(cuid())
+  nombre        String
+  slug          String       @unique
+  descripcion   String?
+  precio        Decimal      @db.Decimal(10, 2)
+  stock         Int          @default(0)
+  urlImagen     String?
+  categoria     Categoria    @relation(fields: [categoriaId], references: [id])
+  categoriaId   String
+  itemsPedido   ItemPedido[]
+  creadoEn      DateTime     @default(now())
+  actualizadoEn DateTime     @updatedAt
 }
 
-model Order {
-  id         String      @id @default(cuid())
-  user       User        @relation(fields: [userId], references: [id])
-  userId     String
-  status     OrderStatus @default(PENDING)
-  total      Decimal     @db.Decimal(10, 2)
-  items      OrderItem[]
-  createdAt  DateTime    @default(now())
-  updatedAt  DateTime    @updatedAt
+model Pedido {
+  id            String       @id @default(cuid())
+  usuario       Usuario      @relation(fields: [usuarioId], references: [id])
+  usuarioId     String
+  estado        EstadoPedido @default(PENDIENTE)
+  total         Decimal      @db.Decimal(10, 2)
+  items         ItemPedido[]
+  creadoEn      DateTime     @default(now())
+  actualizadoEn DateTime     @updatedAt
 }
 
-enum OrderStatus {
-  PENDING
-  CONFIRMED
-  SHIPPED
-  DELIVERED
-  CANCELLED
+enum EstadoPedido {
+  PENDIENTE
+  CONFIRMADO
+  ENVIADO
+  ENTREGADO
+  CANCELADO
 }
 
-model OrderItem {
-  id        String  @id @default(cuid())
-  order     Order   @relation(fields: [orderId], references: [id])
-  orderId   String
-  product   Product @relation(fields: [productId], references: [id])
-  productId String
-  quantity  Int
-  price     Decimal @db.Decimal(10, 2)
+model ItemPedido {
+  id         String   @id @default(cuid())
+  pedido     Pedido   @relation(fields: [pedidoId], references: [id])
+  pedidoId   String
+  producto   Producto @relation(fields: [productoId], references: [id])
+  productoId String
+  cantidad   Int
+  precio     Decimal  @db.Decimal(10, 2)
+}
+
+model SolicitudReparacion {
+  id              String             @id @default(cuid())
+  nombre          String
+  email           String
+  numero          String?
+  tipoDispositivo String
+  descripcion     String
+  estado          EstadoReparacion   @default(PENDIENTE)
+  usuario         Usuario?           @relation(fields: [usuarioId], references: [id])
+  usuarioId       String?
+  creadoEn        DateTime           @default(now())
+  actualizadoEn   DateTime           @updatedAt
+}
+
+enum EstadoReparacion {
+  PENDIENTE
+  EN_PROCESO
+  COMPLETADO
+  CANCELADO
 }

@@ -15,24 +15,24 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) return null
 
-        const user = await prisma.user.findUnique({
+        const usuario = await prisma.usuario.findUnique({
           where: { email: credentials.email as string },
         })
 
-        if (!user) return null
+        if (!usuario) return null
 
         const passwordMatch = await bcrypt.compare(
           credentials.password as string,
-          user.password
+          usuario.contrasena
         )
 
         if (!passwordMatch) return null
 
         return {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role: user.role,
+          id: usuario.id,
+          email: usuario.email,
+          name: usuario.nombre,
+          rol: usuario.rol,
         }
       },
     }),
@@ -40,14 +40,16 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   callbacks: {
     jwt({ token, user }) {
       if (user) {
-        token.role = (user as any).role
-        token.id = (user as any).id
+        token.rol = user.rol
+        token.id = user.id ?? ""
       }
       return token
     },
     session({ session, token }) {
-      session.user.role = token.role as string
-      session.user.id = token.id as string
+      if (session.user) {
+        session.user.rol = token.rol as string
+        session.user.id = token.id as string
+      }
       return session
     },
   },
